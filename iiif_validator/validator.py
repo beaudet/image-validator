@@ -485,7 +485,9 @@ class Validator(object):
         self.app = Bottle()
         self.dispatch_views()
         self.app.hook('after_request')(self.after_request)
-        self.app.error_handler = self.get_error_handler()
+        # bottle 0.13+ uses error() decorator instead of error_handler attribute
+        for code, handler in self.get_error_handler().items():
+            self.app.error(code)(handler)
         return self.app
 
 
