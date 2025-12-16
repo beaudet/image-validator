@@ -53,6 +53,7 @@ info2 = ValidationInfo()
 tests = TestSuite(info2).list_tests(opt.version)
 n = 0
 bad = 0
+warn = 0
 for testname in tests:
     if (opt.test):
         if (testname not in opt.test):
@@ -69,9 +70,17 @@ for testname in tests:
         testSuite.run_test(testname, result)
         if result.exception:
             e = result.exception
-            bad += 1
-            logging.error("%s FAIL"%test_str)
-            logging.error("  url: %s\n  got: %s\n  expected: %s\n  type: %s\n  message: %s\n  Is Warning?: %s"%(result.urls,e.got,e.expected,e.type, e.message, e.warning))
+            # Fix: ValidatorError.warning flag was implemented but ignored here.
+            # Warnings are informational (e.g., deprecated features still supported)
+            # and should not count as failures or affect exit code.
+            if e.warning:
+                warn += 1
+                logging.warning("%s WARN"%test_str)
+                logging.warning("  url: %s\n  got: %s\n  expected: %s\n  type: %s\n  message: %s"%(result.urls,e.got,e.expected,e.type, e.message))
+            else:
+                bad += 1
+                logging.error("%s FAIL"%test_str)
+                logging.error("  url: %s\n  got: %s\n  expected: %s\n  type: %s\n  message: %s"%(result.urls,e.got,e.expected,e.type, e.message))
         else:
             logging.warning("%s PASS"%test_str)
             logging.info("  url: %s\n  tests: %s\n"%(result.urls,result.tests))
@@ -81,5 +90,8 @@ for testname in tests:
         logging.error("%s FAIL"%test_str)
         logging.error("  exception: %s\n"%(str(e)))
         logging.info(trace)
-logging.warning("Done (%d tests, %d failures)" % (n,bad))
+if warn > 0:
+    logging.warning("Done (%d tests, %d failures, %d warnings)" % (n, bad, warn))
+else:
+    logging.warning("Done (%d tests, %d failures)" % (n, bad))
 exit(bad)
