@@ -59,7 +59,8 @@ class ValidationInfo(object):
             [(146, 137, 176), (84, 248, 55), (61, 144, 79), (110, 251, 49), (43, 105, 132), (165, 131, 55), (60, 23, 225), (147, 197, 226), (80, 67, 104), (161, 119, 182)]]
   
     def do_test_square(self, img, x,y, result):
-        truth = self.colorInfo[x][y]
+        # colorInfo is row-major: colorInfo[row][col] = colorInfo[y][x]
+        truth = self.colorInfo[y][x]
         # Similarity, not necessarily perceived
         cols = img.getcolors(maxcolors=1000000) #1kx1k image so <=1M colors
         cols.sort(reverse=True)
