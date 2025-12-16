@@ -87,6 +87,14 @@ class ValidationInfo(object):
         if type(expected) == list:
             if not got in expected:
                 raise ValidatorError(typ, got, expected, result, errmsg, warning)
+        elif typ == 'size' and isinstance(got, tuple) and isinstance(expected, tuple):
+            # Allow ±1 pixel tolerance for size checks per IIIF spec:
+            # "the rounding method is implementation specific"
+            tolerance = 1
+            w_ok = abs(got[0] - expected[0]) <= tolerance
+            h_ok = abs(got[1] - expected[1]) <= tolerance
+            if not (w_ok and h_ok):
+                raise ValidatorError(typ, got, expected, result, errmsg, warning)
         elif got != expected:
             raise ValidatorError(typ, got, expected, result, errmsg, warning)
         if result:
